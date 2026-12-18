@@ -1,4 +1,7 @@
+<<<<<<< HEAD
 import { Search } from 'lucide-react';
+=======
+>>>>>>> 553d59f9372d47665b82647d51b392d562c843ac
 import { useCallback, useEffect, useState } from 'react';
 import { apiRequest } from '../api/client.js';
 import { ClockBadge } from '../components/ClockBadge.jsx';
@@ -180,6 +183,7 @@ export function ManageEventsPage() {
         <h2>Create Event</h2>
         {festival?.configured && (
           <p className="help-text" style={{ marginTop: '-0.35rem', marginBottom: '1rem' }}>
+<<<<<<< HEAD
             Festival starts on <strong>{festival.firstDate}</strong>. All times use Pakistan Time (PKT,
             UTC+05:00). Closing Time must precede 00:00 PKT on {festival.firstDate}. Capacity: 1–22 entries.
             Entry Fee: PKR 0–4,500.
@@ -187,6 +191,14 @@ export function ManageEventsPage() {
         )}
 
         <form onSubmit={handleCreate} className="form-grid event-form">
+=======
+            Festival starts on <strong>{festival.firstDate}</strong>. All times use Pakistan Time (PKT, UTC+05:00).
+            Closing Time must precede 00:00 PKT on {festival.firstDate}. Capacity: 1–22 entries. Entry Fee: PKR 0–4,500.
+          </p>
+        )}
+
+        <form onSubmit={handleCreate} className="form-grid">
+>>>>>>> 553d59f9372d47665b82647d51b392d562c843ac
           <div className="form-field">
             <label htmlFor="create-code">Code</label>
             <input
@@ -197,9 +209,13 @@ export function ManageEventsPage() {
               value={createForm.code}
               onChange={(e) => setCreateForm((p) => ({ ...p, code: e.target.value }))}
             />
+<<<<<<< HEAD
             <span className="help-text">
               Uppercase English letters and digits only; immutable after creation.
             </span>
+=======
+            <span className="help-text">Uppercase English letters and digits only; immutable after creation.</span>
+>>>>>>> 553d59f9372d47665b82647d51b392d562c843ac
           </div>
 
           <div className="form-field">
@@ -309,7 +325,11 @@ export function ManageEventsPage() {
             </div>
           )}
 
+<<<<<<< HEAD
           <form onSubmit={handleSaveEdit} className="form-grid event-form">
+=======
+          <form onSubmit={handleSaveEdit} className="form-grid">
+>>>>>>> 553d59f9372d47665b82647d51b392d562c843ac
             <div className="form-field">
               <label htmlFor="edit-code">Code</label>
               <input id="edit-code" type="text" value={editingCode} readOnly />
@@ -319,7 +339,10 @@ export function ManageEventsPage() {
               <label htmlFor="edit-title">Title</label>
               <input
                 id="edit-title"
+<<<<<<< HEAD
                 autoFocus
+=======
+>>>>>>> 553d59f9372d47665b82647d51b392d562c843ac
                 type="text"
                 required
                 value={editForm.title}
@@ -403,7 +426,15 @@ export function ManageEventsPage() {
             </div>
 
             <div className="full-width actions-row">
+<<<<<<< HEAD
               <button type="submit" className="btn btn-primary" disabled={busyAction === `save-${editingCode}`}>
+=======
+              <button
+                type="submit"
+                className="btn btn-primary"
+                disabled={busyAction === `save-${editingCode}`}
+              >
+>>>>>>> 553d59f9372d47665b82647d51b392d562c843ac
                 {busyAction === `save-${editingCode}` ? 'Saving...' : 'Save'}
               </button>
               <button
@@ -426,6 +457,7 @@ export function ManageEventsPage() {
           <div>
             <h2 style={{ marginBottom: '0.2rem' }}>Owned Events ({counts.total})</h2>
             <p className="subtitle">
+<<<<<<< HEAD
               Draft: {counts.draft} · Upcoming: {counts.upcoming} · Open: {counts.open} · Closed:{' '}
               {counts.closed}
             </p>
@@ -434,6 +466,14 @@ export function ManageEventsPage() {
           <div className="form-field">
             <label htmlFor="manage-search">Search by Title or Code</label>
             <Search aria-hidden="true" size={18} />
+=======
+              Draft: {counts.draft} · Upcoming: {counts.upcoming} · Open: {counts.open} · Closed: {counts.closed}
+            </p>
+          </div>
+
+          <div className="form-field" style={{ marginBottom: 0, minWidth: '260px' }}>
+            <label htmlFor="manage-search">Search by Title or Code</label>
+>>>>>>> 553d59f9372d47665b82647d51b392d562c843ac
             <input
               id="manage-search"
               type="search"
@@ -466,6 +506,7 @@ export function ManageEventsPage() {
               <tbody>
                 {data.events.map((ev) => (
                   <tr key={ev.code} data-testid={`owned-row-${ev.code}`}>
+<<<<<<< HEAD
                     <td data-label="Code">
                       <span className="code-chip">{ev.code}</span>
                     </td>
@@ -484,6 +525,26 @@ export function ManageEventsPage() {
                       <StateBadge state={ev.state} />
                     </td>
                     <td data-label="Actions">
+=======
+                    <td>
+                      <span className="code-chip">{ev.code}</span>
+                    </td>
+                    <td>
+                      <strong>{ev.title}</strong>
+                      <div className="help-text">{ev.description}</div>
+                    </td>
+                    <td>{ev.format}</td>
+                    <td>{ev.capacity}</td>
+                    <td>{formatFee(ev.entryFee)}</td>
+                    <td>
+                      <div>{ev.openingDisplay}</div>
+                      <div className="help-text">to {ev.closingDisplay}</div>
+                    </td>
+                    <td>
+                      <StateBadge state={ev.state} />
+                    </td>
+                    <td>
+>>>>>>> 553d59f9372d47665b82647d51b392d562c843ac
                       <div className="actions-row">
                         <button
                           type="button"

@@ -1,4 +1,7 @@
+<<<<<<< HEAD
 import { ArrowRight, Mail, LockKeyhole } from 'lucide-react';
+=======
+>>>>>>> 553d59f9372d47665b82647d51b392d562c843ac
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { getRoleLandingPath, useAuth } from '../context/AuthContext.jsx';
@@ -27,6 +30,7 @@ export function SignInPage() {
   };
 
   return (
+<<<<<<< HEAD
     <div className="access-page">
       <div className="access-art art-robot" aria-hidden="true">
         <i className="spark" />
@@ -36,6 +40,17 @@ export function SignInPage() {
       <section className="access-form">
         <h1>Sign In</h1>
         <p className="subtitle">Sign in to your festival account.</p>
+=======
+    <div style={{ maxWidth: '480px', margin: '0 auto' }}>
+      <div className="page-header">
+        <div>
+          <h1>Sign In</h1>
+          <p className="subtitle">Access your participant, organizer, judge, or administrator workspace.</p>
+        </div>
+      </div>
+
+      <section className="card">
+>>>>>>> 553d59f9372d47665b82647d51b392d562c843ac
         {error && (
           <div className="alert alert-error" role="alert">
             {error}
@@ -45,10 +60,15 @@ export function SignInPage() {
         <form onSubmit={handleSubmit}>
           <div className="form-field">
             <label htmlFor="signin-email">Email</label>
+<<<<<<< HEAD
             <Mail aria-hidden="true" size={18} />
             <input
               id="signin-email"
               placeholder="you@example.com"
+=======
+            <input
+              id="signin-email"
+>>>>>>> 553d59f9372d47665b82647d51b392d562c843ac
               type="email"
               required
               value={email}
@@ -59,10 +79,15 @@ export function SignInPage() {
 
           <div className="form-field">
             <label htmlFor="signin-password">Password</label>
+<<<<<<< HEAD
             <LockKeyhole aria-hidden="true" size={18} />
             <input
               id="signin-password"
               placeholder="Enter your password"
+=======
+            <input
+              id="signin-password"
+>>>>>>> 553d59f9372d47665b82647d51b392d562c843ac
               type="password"
               required
               value={password}
@@ -71,6 +96,7 @@ export function SignInPage() {
             />
           </div>
 
+<<<<<<< HEAD
           <div className="access-actions">
             <button type="submit" className="btn btn-primary" disabled={submitting}>
               {submitting ? 'Signing In...' : 'Sign In'}
@@ -79,6 +105,13 @@ export function SignInPage() {
             <span>
               Need a participant account? <Link to="/register">Register</Link>
             </span>
+=======
+          <div className="actions-row" style={{ justifyContent: 'space-between' }}>
+            <button type="submit" className="btn btn-primary" disabled={submitting}>
+              {submitting ? 'Signing In...' : 'Sign In'}
+            </button>
+            <Link to="/register">Need a participant account? Register</Link>
+>>>>>>> 553d59f9372d47665b82647d51b392d562c843ac
           </div>
         </form>
       </section>

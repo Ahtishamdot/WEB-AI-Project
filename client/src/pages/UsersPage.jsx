@@ -1,4 +1,7 @@
+<<<<<<< HEAD
 import { UserRound, Mail, LockKeyhole, BadgeCheck, Search } from 'lucide-react';
+=======
+>>>>>>> 553d59f9372d47665b82647d51b392d562c843ac
 import { useCallback, useEffect, useState } from 'react';
 import { apiRequest } from '../api/client.js';
 import { ClockBadge } from '../components/ClockBadge.jsx';
@@ -68,9 +71,13 @@ export function UsersPage() {
       <div className="page-header">
         <div>
           <h1>Users</h1>
+<<<<<<< HEAD
           <p className="subtitle">
             Create organizer and judge accounts, search by name or email, and filter by role.
           </p>
+=======
+          <p className="subtitle">Create organizer and judge accounts, search by name or email, and filter by role.</p>
+>>>>>>> 553d59f9372d47665b82647d51b392d562c843ac
         </div>
         <ClockBadge festival={festival} />
       </div>
@@ -91,7 +98,10 @@ export function UsersPage() {
         <form onSubmit={handleCreateUser} className="form-grid">
           <div className="form-field">
             <label htmlFor="user-create-name">Name</label>
+<<<<<<< HEAD
             <UserRound aria-hidden="true" size={18} />
+=======
+>>>>>>> 553d59f9372d47665b82647d51b392d562c843ac
             <input
               id="user-create-name"
               type="text"
@@ -103,7 +113,10 @@ export function UsersPage() {
 
           <div className="form-field">
             <label htmlFor="user-create-email">Email</label>
+<<<<<<< HEAD
             <Mail aria-hidden="true" size={18} />
+=======
+>>>>>>> 553d59f9372d47665b82647d51b392d562c843ac
             <input
               id="user-create-email"
               type="email"
@@ -115,7 +128,10 @@ export function UsersPage() {
 
           <div className="form-field">
             <label htmlFor="user-create-password">Password</label>
+<<<<<<< HEAD
             <LockKeyhole aria-hidden="true" size={18} />
+=======
+>>>>>>> 553d59f9372d47665b82647d51b392d562c843ac
             <input
               id="user-create-password"
               type="password"
@@ -127,7 +143,10 @@ export function UsersPage() {
 
           <div className="form-field">
             <label htmlFor="user-create-role">Role</label>
+<<<<<<< HEAD
             <BadgeCheck aria-hidden="true" size={18} />
+=======
+>>>>>>> 553d59f9372d47665b82647d51b392d562c843ac
             <select
               id="user-create-role"
               value={createForm.role}
@@ -152,16 +171,26 @@ export function UsersPage() {
             <h2 style={{ marginBottom: '0.2rem' }}>Accounts ({users.length})</h2>
             {totals && (
               <p className="subtitle">
+<<<<<<< HEAD
                 Participant: {totals.participant} · Organizer: {totals.organizer} · Judge: {totals.judge} ·
                 Admin: {totals.admin}
+=======
+                Participant: {totals.participant} · Organizer: {totals.organizer} · Judge: {totals.judge} · Admin:{' '}
+                {totals.admin}
+>>>>>>> 553d59f9372d47665b82647d51b392d562c843ac
               </p>
             )}
           </div>
 
           <div className="actions-row">
+<<<<<<< HEAD
             <div className="form-field">
               <label htmlFor="users-search">Search by Name or Email</label>
               <Search aria-hidden="true" size={18} />
+=======
+            <div className="form-field" style={{ marginBottom: 0, minWidth: '220px' }}>
+              <label htmlFor="users-search">Search by Name or Email</label>
+>>>>>>> 553d59f9372d47665b82647d51b392d562c843ac
               <input
                 id="users-search"
                 type="search"
@@ -171,9 +200,19 @@ export function UsersPage() {
               />
             </div>
 
+<<<<<<< HEAD
             <div className="form-field">
               <label htmlFor="users-role-filter">Role</label>
               <select id="users-role-filter" value={roleFilter} onChange={(e) => setRoleFilter(e.target.value)}>
+=======
+            <div className="form-field" style={{ marginBottom: 0, minWidth: '160px' }}>
+              <label htmlFor="users-role-filter">Role</label>
+              <select
+                id="users-role-filter"
+                value={roleFilter}
+                onChange={(e) => setRoleFilter(e.target.value)}
+              >
+>>>>>>> 553d59f9372d47665b82647d51b392d562c843ac
                 <option value="all">All</option>
                 <option value="participant">Participant</option>
                 <option value="organizer">Organizer</option>
@@ -202,6 +241,7 @@ export function UsersPage() {
               <tbody>
                 {users.map((u) => (
                   <tr key={u.id}>
+<<<<<<< HEAD
                     <td data-label="Name">
                       <strong>{u.name}</strong>
                     </td>
@@ -211,6 +251,17 @@ export function UsersPage() {
                     </td>
                     <td data-label="Participant Details">
                       {u.role === 'participant' ? `${u.university} · Division ${u.academicDivision}` : '—'}
+=======
+                    <td>
+                      <strong>{u.name}</strong>
+                    </td>
+                    <td>{u.email}</td>
+                    <td style={{ textTransform: 'capitalize' }}>{u.role}</td>
+                    <td>
+                      {u.role === 'participant'
+                        ? `${u.university} · Division ${u.academicDivision}`
+                        : '—'}
+>>>>>>> 553d59f9372d47665b82647d51b392d562c843ac
                     </td>
                   </tr>
                 ))}

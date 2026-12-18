@@ -1,4 +1,7 @@
+<<<<<<< HEAD
 import { UserRound, Landmark, Mail, GraduationCap, BadgeCheck } from 'lucide-react';
+=======
+>>>>>>> 553d59f9372d47665b82647d51b392d562c843ac
 import { useEffect, useState } from 'react';
 import { apiRequest } from '../api/client.js';
 import { ClockBadge } from '../components/ClockBadge.jsx';
@@ -43,7 +46,11 @@ export function MyProfilePage() {
 
   if (user?.role === 'judge') {
     return (
+<<<<<<< HEAD
       <div className="profile">
+=======
+      <div style={{ maxWidth: '640px', margin: '0 auto' }}>
+>>>>>>> 553d59f9372d47665b82647d51b392d562c843ac
         <div className="page-header">
           <div>
             <h1>My Profile</h1>
@@ -55,8 +62,12 @@ export function MyProfilePage() {
         <section className="card">
           <h2>Account Identity</h2>
           <div className="alert alert-info">
+<<<<<<< HEAD
             Signed in as Judge. Judge accounts have read-only public catalog access and no organizer or
             administrator privileges.
+=======
+            Signed in as Judge. Judge accounts have read-only public catalog access and no organizer or administrator privileges.
+>>>>>>> 553d59f9372d47665b82647d51b392d562c843ac
           </div>
 
           <div className="grid-3">
@@ -79,7 +90,11 @@ export function MyProfilePage() {
   }
 
   return (
+<<<<<<< HEAD
     <div className="profile">
+=======
+    <div style={{ maxWidth: '640px', margin: '0 auto' }}>
+>>>>>>> 553d59f9372d47665b82647d51b392d562c843ac
       <div className="page-header">
         <div>
           <h1>My Profile</h1>
@@ -103,7 +118,10 @@ export function MyProfilePage() {
         <form onSubmit={handleSave}>
           <div className="form-field">
             <label htmlFor="profile-name">Name</label>
+<<<<<<< HEAD
             <UserRound aria-hidden="true" size={18} />
+=======
+>>>>>>> 553d59f9372d47665b82647d51b392d562c843ac
             <input
               id="profile-name"
               type="text"
@@ -115,7 +133,10 @@ export function MyProfilePage() {
 
           <div className="form-field">
             <label htmlFor="profile-university">University</label>
+<<<<<<< HEAD
             <Landmark aria-hidden="true" size={18} />
+=======
+>>>>>>> 553d59f9372d47665b82647d51b392d562c843ac
             <input
               id="profile-university"
               type="text"
@@ -128,20 +149,35 @@ export function MyProfilePage() {
           <div className="form-grid">
             <div className="form-field">
               <label htmlFor="profile-email">Email</label>
+<<<<<<< HEAD
               <Mail aria-hidden="true" size={18} />
+=======
+>>>>>>> 553d59f9372d47665b82647d51b392d562c843ac
               <input id="profile-email" type="email" value={user?.email || ''} readOnly />
             </div>
 
             <div className="form-field">
               <label htmlFor="profile-division">Academic Division</label>
+<<<<<<< HEAD
               <GraduationCap aria-hidden="true" size={18} />
               <input id="profile-division" type="text" value={user?.academicDivision || ''} readOnly />
+=======
+              <input
+                id="profile-division"
+                type="text"
+                value={user?.academicDivision || ''}
+                readOnly
+              />
+>>>>>>> 553d59f9372d47665b82647d51b392d562c843ac
             </div>
           </div>
 
           <div className="form-field">
             <label htmlFor="profile-role">Role</label>
+<<<<<<< HEAD
             <BadgeCheck aria-hidden="true" size={18} />
+=======
+>>>>>>> 553d59f9372d47665b82647d51b392d562c843ac
             <input id="profile-role" type="text" value={user?.role || ''} readOnly />
           </div>
 
