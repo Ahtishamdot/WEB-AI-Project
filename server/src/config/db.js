@@ -26,7 +26,7 @@ export async function connectDatabase(overrideUri = null, { useInMemory = false 
   }
 
   mongoose.set('strictQuery', true);
-  await mongoose.connect(uri);
+  await mongoose.connect(uri, { serverSelectionTimeoutMS: 8000 });
   return mongoose.connection;
 }
 
