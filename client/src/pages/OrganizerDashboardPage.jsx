@@ -60,7 +60,6 @@ export function OrganizerDashboardPage() {
             <div className="grid-4">
               <div className="stat-tile">
                 <span className="meta-label">Draft</span>
-<<<<<<< HEAD
                 <div className="stat-value" data-testid="org-count-draft">
                   {counts.draft}
                 </div>
@@ -82,21 +81,6 @@ export function OrganizerDashboardPage() {
                 <div className="stat-value" data-testid="org-count-closed">
                   {counts.closed}
                 </div>
-=======
-                <div className="stat-value" data-testid="org-count-draft">{counts.draft}</div>
-              </div>
-              <div className="stat-tile">
-                <span className="meta-label">Upcoming</span>
-                <div className="stat-value" data-testid="org-count-upcoming">{counts.upcoming}</div>
-              </div>
-              <div className="stat-tile">
-                <span className="meta-label">Open</span>
-                <div className="stat-value" data-testid="org-count-open">{counts.open}</div>
-              </div>
-              <div className="stat-tile">
-                <span className="meta-label">Closed</span>
-                <div className="stat-value" data-testid="org-count-closed">{counts.closed}</div>
->>>>>>> 553d59f9372d47665b82647d51b392d562c843ac
               </div>
             </div>
             <p className="subtitle" style={{ marginTop: '0.85rem' }}>
@@ -126,7 +110,6 @@ export function OrganizerDashboardPage() {
                   <tbody>
                     {data.events.map((ev) => (
                       <tr key={ev.code}>
-<<<<<<< HEAD
                         <td data-label="Code">
                           <span className="code-chip">{ev.code}</span>
                         </td>
@@ -135,16 +118,6 @@ export function OrganizerDashboardPage() {
                         <td data-label="Entry Fee">{formatFee(ev.entryFee)}</td>
                         <td data-label="Closing Time">{ev.closingDisplay}</td>
                         <td data-label="State">
-=======
-                        <td>
-                          <span className="code-chip">{ev.code}</span>
-                        </td>
-                        <td>{ev.title}</td>
-                        <td>{ev.format}</td>
-                        <td>{formatFee(ev.entryFee)}</td>
-                        <td>{ev.closingDisplay}</td>
-                        <td>
->>>>>>> 553d59f9372d47665b82647d51b392d562c843ac
                           <StateBadge state={ev.state} />
                         </td>
                       </tr>

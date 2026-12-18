@@ -1,11 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-<<<<<<< HEAD
 import { ClockBadge } from './ClockBadge.jsx';
 import { ArrowUpRight, Menu, LogOut, X } from 'lucide-react';
-=======
-import { Menu, X } from 'lucide-react';
->>>>>>> 553d59f9372d47665b82647d51b392d562c843ac
 import { useAuth } from '../context/AuthContext.jsx';
 import { useFestival } from '../context/FestivalContext.jsx';
 
@@ -34,7 +30,6 @@ export function Layout({ children }) {
     <div className="app-shell">
       <header className="topbar">
         <div className="topbar-inner">
-<<<<<<< HEAD
           <Link
             to="/"
             className="brand"
@@ -47,15 +42,6 @@ export function Layout({ children }) {
             </span>
           </Link>
           {['/', '/sign-in', '/register'].includes(location.pathname) && <ClockBadge festival={festival} />}
-=======
-          <Link to="/" className="brand" onClick={closeMenu}>
-            <span className="brand-pill">P08</span>
-            <span className="brand-title">
-              {festival?.configured ? festival.title : 'University Technology Festival'}
-            </span>
-          </Link>
-
->>>>>>> 553d59f9372d47665b82647d51b392d562c843ac
           <button
             type="button"
             className="nav-toggle"
@@ -63,12 +49,7 @@ export function Layout({ children }) {
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((prev) => !prev)}
           >
-<<<<<<< HEAD
             {menuOpen ? <X size={22} /> : <Menu size={22} />}
-=======
-            {menuOpen ? <X size={18} /> : <Menu size={18} />}
-            <span>Menu</span>
->>>>>>> 553d59f9372d47665b82647d51b392d562c843ac
           </button>
 
           <nav className={`nav-menu ${menuOpen ? 'open' : ''}`} aria-label="Primary navigation">
@@ -79,20 +60,6 @@ export function Layout({ children }) {
               Events
             </NavLink>
 
-<<<<<<< HEAD
-=======
-            {!user && (
-              <>
-                <NavLink to="/register" className={navClass} onClick={closeMenu}>
-                  Register
-                </NavLink>
-                <NavLink to="/sign-in" className={navClass} onClick={closeMenu}>
-                  Sign In
-                </NavLink>
-              </>
-            )}
-
->>>>>>> 553d59f9372d47665b82647d51b392d562c843ac
             {user?.role === 'participant' && (
               <>
                 <NavLink to="/participant" className={navClass} onClick={closeMenu}>
@@ -132,7 +99,6 @@ export function Layout({ children }) {
               </NavLink>
             )}
 
-<<<<<<< HEAD
             {!user && (
               <div className="nav-actions">
                 <NavLink to="/sign-in" className={navClass} onClick={closeMenu}>
@@ -154,17 +120,6 @@ export function Layout({ children }) {
                   <LogOut size={16} aria-hidden="true" /> Sign Out
                 </button>
               </div>
-=======
-            {user && (
-              <>
-                <span className="nav-user-tag">
-                  {user.name} ({user.role})
-                </span>
-                <button type="button" className="btn-signout" onClick={handleSignOut}>
-                  Sign Out
-                </button>
-              </>
->>>>>>> 553d59f9372d47665b82647d51b392d562c843ac
             )}
           </nav>
         </div>
@@ -173,7 +128,6 @@ export function Layout({ children }) {
       <main className="main-content">{children}</main>
 
       <footer className="footer">
-<<<<<<< HEAD
         <div className="footer-inner">
           <span>
             <img src="/mark.svg" alt="" width="24" height="24" />
@@ -181,9 +135,6 @@ export function Layout({ children }) {
           </span>
           <span>Profile P08 · Pakistan Time (PKT, UTC+05:00)</span>
         </div>
-=======
-        University Technology Festival · Profile P08 · Pakistan Time (PKT, UTC+05:00)
->>>>>>> 553d59f9372d47665b82647d51b392d562c843ac
       </footer>
     </div>
   );
