@@ -113,7 +113,7 @@ export function OrganizerDashboardPage() {
                         <td data-label="Code">
                           <span className="code-chip">{ev.code}</span>
                         </td>
-                        <td data-label="Title">{ev.title}</td>
+                        <td data-label="Title">{ev.title} <Link to={"/organizer/claims/"+ev.code}>Inspect claims</Link></td>
                         <td data-label="Format">{ev.format}</td>
                         <td data-label="Entry Fee">{formatFee(ev.entryFee)}</td>
                         <td data-label="Closing Time">{ev.closingDisplay}</td>

@@ -27,6 +27,7 @@ const festivalSchema = new mongoose.Schema(
       type: Date,
       required: true,
     },
+    registrationRevision: { type: Number, default: 0 },
     datesLocked: {
       type: Boolean,
       default: false,

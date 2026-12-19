@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { ACADEMIC_DIVISIONS, User } from '../models/User.js';
@@ -16,7 +17,7 @@ export function signToken(user) {
     throw new Error('JWT_SECRET is not configured.');
   }
   return jwt.sign({ sub: String(user._id), role: user.role }, env.JWT_SECRET, {
-    expiresIn: env.JWT_EXPIRES_IN,
+    expiresIn: env.JWT_EXPIRES_IN, jwtid: randomUUID(),
   });
 }
 

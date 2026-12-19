@@ -9,6 +9,7 @@ import authRoutes from './routes/authRoutes.js';
 import eventRoutes from './routes/eventRoutes.js';
 import festivalRoutes from './routes/festivalRoutes.js';
 import userRoutes from './routes/userRoutes.js';
+import registrationRoutes from './routes/registrationRoutes.js';
 import { AppError } from './utils/errors.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -44,6 +45,7 @@ export function createApp() {
   app.use('/api/festival', festivalRoutes);
   app.use('/api/events', eventRoutes);
   app.use('/api/users', userRoutes);
+  app.use('/api/registration', registrationRoutes);
 
   app.use('/api/*', (_req, res) => {
     res.status(404).json({ message: 'API route not found.', code: 'NOT_FOUND' });

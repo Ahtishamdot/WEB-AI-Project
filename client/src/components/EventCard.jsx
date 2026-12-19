@@ -36,6 +36,7 @@ export function EventCard({ event, deadline = false }) {
             {event.closingDisplay}
           </div>
         </div>
+        {event.vacancies!==undefined&&<p className="event-metrics">{event.vacancies} vacancies · {event.queueSize} waiting{event.myEntry&&" · "+event.myEntry.status}</p>}
         <div className="event-actions">
           <strong>
             <Ticket size={17} aria-hidden="true" />

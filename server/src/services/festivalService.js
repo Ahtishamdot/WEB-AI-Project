@@ -1,3 +1,4 @@
+import { atomic, expireAt } from './registrationService.js';
 import { Festival, PROFILE_ID } from '../models/Festival.js';
 import { Event } from '../models/Event.js';
 import { AppError } from '../utils/errors.js';
@@ -65,7 +66,7 @@ export async function saveFestivalConfig({ title, firstDate, initialClock }) {
   const cleanTitle = title.trim();
   const cleanFirstDate = parsePktDate(firstDate);
 
-  const existing = await getFestivalDoc();
+  return atomic(async existing => {
   if (!existing) {
     if (!initialClock) {
       throw new AppError('Initial Festival Clock is required when configuring the festival.', 400, 'CLOCK_REQUIRED');
@@ -108,10 +109,12 @@ export async function saveFestivalConfig({ title, firstDate, initialClock }) {
   existing.title = cleanTitle;
   await existing.save();
   return serializeFestival(existing);
+  });
 }
 
 export async function advanceFestivalClock(newClockInput) {
-  const festival = await requireFestivalDoc();
+  return atomic(async festival => {
+  if (!festival) await requireFestivalDoc();
   const nextClock = parsePktDateTime(newClockInput, 'Festival Clock');
 
   if (nextClock.getTime() <= festival.clock.getTime()) {
@@ -122,7 +125,9 @@ export async function advanceFestivalClock(newClockInput) {
     );
   }
 
+  await expireAt(festival.clock,nextClock);
   festival.clock = nextClock;
   await festival.save();
   return serializeFestival(festival);
+  });
 }

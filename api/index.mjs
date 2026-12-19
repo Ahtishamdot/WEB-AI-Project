@@ -11,7 +11,7 @@ export default async function handler(req, res) {
   } catch (err) {
     ready = null;
     console.error(err);
-    return res.status(500).json({ message: 'DB: ' + err.message, code: 'DB_ERROR' });
+    return res.status(500).json({ message: 'Database connection failed.', code: 'DB_ERROR' });
   }
   return app(req, res);
 }

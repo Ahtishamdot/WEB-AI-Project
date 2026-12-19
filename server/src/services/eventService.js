@@ -15,16 +15,7 @@ import {
 } from './eventPolicy.js';
 import { getFestivalDoc, requireFestivalDoc, serializeFestival } from './festivalService.js';
 
-// Serialize publication and published-event edits so concurrent requests cannot race past P08 window checks
-let mutationQueue = Promise.resolve();
-function withMutationLock(fn) {
-  const next = mutationQueue.then(fn, fn);
-  mutationQueue = next.then(
-    () => undefined,
-    () => undefined
-  );
-  return next;
-}
+import { atomic as withMutationLock } from './registrationService.js';
 
 export async function getHomeSummary() {
   const festival = await getFestivalDoc();

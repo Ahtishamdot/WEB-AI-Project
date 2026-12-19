@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { requireAuth } from '../middleware/auth.js';
+import { requireAuth, revokeSession } from '../middleware/auth.js';
 import { registerParticipant, signIn } from '../services/authService.js';
 
 const router = Router();
@@ -22,8 +22,8 @@ router.post('/sign-in', async (req, res, next) => {
   }
 });
 
-router.post('/sign-out', (_req, res) => {
-  res.json({ ok: true });
+router.post('/sign-out', async (req, res, next) => {
+  try { await revokeSession(req); res.json({ok:true}); } catch(err) { next(err); }
 });
 
 router.get('/me', requireAuth, (req, res) => {

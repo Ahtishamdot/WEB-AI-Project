@@ -1,3 +1,4 @@
+import { eventMetrics } from '../services/registrationService.js';
 import { Router } from 'express';
 import { authenticateOptional, requireAuth, requireRole } from '../middleware/auth.js';
 import {
@@ -13,9 +14,10 @@ import {
 
 const router = Router();
 
-router.get('/home', async (_req, res, next) => {
+router.get('/home', authenticateOptional, async (req, res, next) => {
   try {
     const summary = await getHomeSummary();
+    summary.upcomingDeadlines = await eventMetrics(summary.upcomingDeadlines,req.user);
     res.json(summary);
   } catch (err) {
     next(err);
@@ -25,13 +27,14 @@ router.get('/home', async (_req, res, next) => {
 router.get('/mine', requireAuth, requireRole('organizer'), async (req, res, next) => {
   try {
     const data = await listOrganizerEvents(req.user.id, { search: req.query.search });
+    data.events = await eventMetrics(data.events, req.user);
     res.json(data);
   } catch (err) {
     next(err);
   }
 });
 
-router.get('/', async (req, res, next) => {
+router.get('/', authenticateOptional, async (req, res, next) => {
   try {
     const data = await listPublicEvents({
       search: req.query.search,
@@ -41,6 +44,7 @@ router.get('/', async (req, res, next) => {
       page: req.query.page,
       limit: req.query.limit,
     });
+    data.events = await eventMetrics(data.events, req.user);
     res.json(data);
   } catch (err) {
     next(err);
@@ -59,7 +63,7 @@ router.post('/', requireAuth, requireRole('organizer'), async (req, res, next) =
 router.get('/:code', authenticateOptional, async (req, res, next) => {
   try {
     const event = await getEventByCode(req.params.code, req.user);
-    res.json({ event });
+    res.json({ event: (await eventMetrics([event],req.user))[0] });
   } catch (err) {
     next(err);
   }

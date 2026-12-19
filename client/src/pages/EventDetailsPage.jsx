@@ -1,3 +1,4 @@
+import {EventRegistration} from './RegistrationPages.jsx';
 import { ArrowLeft, UsersRound, UserRound, CalendarClock, CalendarCheck2, Ticket } from 'lucide-react';
 import { eventArt } from '../components/EventCard.jsx';
 import { useEffect, useState } from 'react';
@@ -111,6 +112,9 @@ export function EventDetailsPage() {
                 <dd>{event.organizerName}</dd>
               </div>
             </dl>
+            {user?.role==='participant'&&<EventRegistration event={event}/>}
+            {user?.role!=='participant'&&<p>{event.vacancies} vacancies · {event.queueSize} waiting</p>}
+            {user?.role==='organizer'&&event.organizer.id===user.id&&<Link className="btn btn-primary" to={'/organizer/claims/'+event.code}>Inspect claims</Link>}
             <Link className="btn btn-secondary btn-sm" to="/events">
               <ArrowLeft aria-hidden="true" size={17} />
               Back to Events

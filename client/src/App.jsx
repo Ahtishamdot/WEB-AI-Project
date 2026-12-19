@@ -1,3 +1,4 @@
+import {ParticipantRegistrationPage,OrganizerClaimsPage} from './pages/RegistrationPages.jsx';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { Layout } from './components/Layout.jsx';
 import { ProtectedRoute } from './components/ProtectedRoute.jsx';
@@ -83,6 +84,8 @@ export function App() {
                 }
               />
 
+              <Route path="/participant/:section" element={<ProtectedRoute allowedRoles={['participant']} title="My registrations"><ParticipantRegistrationPage/></ProtectedRoute>}/>
+              <Route path="/organizer/claims/:code" element={<ProtectedRoute allowedRoles={['organizer']} title="Event claims"><OrganizerClaimsPage/></ProtectedRoute>}/>
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </Layout>

@@ -7,8 +7,8 @@ export async function connectDatabase(overrideUri = null, { useInMemory = false 
   let uri = overrideUri || env.MONGODB_URI;
 
   if ((useInMemory || (!uri && env.USE_IN_MEMORY_DB)) && env.NODE_ENV !== 'production') {
-    const { MongoMemoryServer } = await import('mongodb-memory-server');
-    memoryServer = await MongoMemoryServer.create();
+    const { MongoMemoryReplSet } = await import('mongodb-memory-server');
+    memoryServer = await MongoMemoryReplSet.create({replSet:{count:1,args:['--nounixsocket','--wiredTigerCacheSizeGB','0.25']}});
     uri = memoryServer.getUri();
     console.log('Connected to in-memory MongoDB for local preview');
   }

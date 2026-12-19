@@ -1,0 +1,16 @@
+import {Router} from 'express';
+import {requireAuth,requireRole} from '../middleware/auth.js';
+import * as service from '../services/registrationService.js';
+const r=Router();
+const handle=fn=>async(req,res,next)=>{try{res.json(await fn(req));}catch(e){next(e);}};
+r.use(requireAuth);
+const participant=requireRole('participant');
+r.get('/me',participant,handle(req=>service.overview(req.user)));
+r.post('/teams',participant,handle(req=>service.formTeam(req.user,req.body?.eventCode,req.body?.name)));
+r.post('/teams/:id/:action',participant,handle(req=>service.teamAction(req.user,req.params.id,req.params.action,req.body||{})));
+r.post('/invitations/:id/:action',participant,handle(req=>service.invitationAction(req.user,req.params.id,req.params.action)));
+r.post('/events/:code/enter',participant,handle(req=>service.enter(req.user,req.params.code)));
+r.post('/entries/:id/withdraw',requireRole('participant','organizer'),handle(req=>service.withdraw(req.user,req.params.id,req.body?.reason)));
+r.get('/events/:code/claims',requireRole('organizer'),handle(req=>service.inspect(req.user,req.params.code)));
+r.post('/notices/:id/read',participant,handle(req=>service.markRead(req.user,req.params.id)));
+export default r;

@@ -2,6 +2,7 @@ import bcrypt from 'bcryptjs';
 import { pathToFileURL } from 'url';
 import { connectDatabase, disconnectDatabase } from './config/db.js';
 import './config/env.js';
+import { Team, Entry, Invitation, Notice } from './models/Registration.js';
 import { Event } from './models/Event.js';
 import { Festival } from './models/Festival.js';
 import { User } from './models/User.js';
@@ -54,7 +55,7 @@ export async function runSeed({ skipConnect = false } = {}) {
   }
 
   // Clear existing collections for deterministic clean seed
-  await Promise.all([Event.deleteMany({}), Festival.deleteMany({}), User.deleteMany({})]);
+  await Promise.all([Event.deleteMany({}), Festival.deleteMany({}), User.deleteMany({}), Team.deleteMany({}), Entry.deleteMany({}), Invitation.deleteMany({}), Notice.deleteMany({})]);
 
   await ensureUser({ name: adminName, email: adminEmail, password: adminPassword, role: 'admin' });
   const org1 = await ensureUser({ name: org1Name, email: org1Email, password: org1Password, role: 'organizer' });

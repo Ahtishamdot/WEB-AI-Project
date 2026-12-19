@@ -1,5 +1,5 @@
 import request from 'supertest';
-import { MongoMemoryServer } from 'mongodb-memory-server';
+import { MongoMemoryReplSet } from 'mongodb-memory-server';
 import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
@@ -12,7 +12,7 @@ let app;
 
 beforeAll(async () => {
   process.env.JWT_SECRET = 'test-secret-p08';
-  mongoServer = await MongoMemoryServer.create();
+  mongoServer = await MongoMemoryReplSet.create({replSet:{count:1,args:['--nounixsocket','--wiredTigerCacheSizeGB','0.25']}});
   await mongoose.connect(mongoServer.getUri());
   app = createApp();
 }, 300000);
@@ -774,4 +774,175 @@ describe('P08 University Technology Festival — Full Policy & API Suite', () =>
       expect(pageRes.text).toContain('<div id="root"></div>');
     }
   });
+});
+
+describe('P08 Task 2 — registration workflow',()=>{
+  const post=(token,path,body={})=>request(app).post('/api/registration'+path).set('Authorization','Bearer '+token).send(body);
+  const get=(token,path)=>request(app).get('/api/registration'+path).set('Authorization','Bearer '+token);
+  const entry=(p,code)=>post(p.token,'/events/'+code+'/enter');
+  const withdraw=(p,e,reason)=>post(p.token,'/entries/'+e._id+'/withdraw',{reason});
+  async function setup(){
+    const admin=await seedAndSignInAdmin();
+    await setupBasicFestival(admin);
+    const org=await createStaffAndSignIn(admin,{name:'Organizer',email:'org@test.edu',password:'organizer123',role:'organizer'});
+    const other=await createStaffAndSignIn(admin,{name:'Other',email:'other@test.edu',password:'organizer123',role:'organizer'});
+    async function person(name,academicDivision='A'){
+      const res=await request(app).post('/api/auth/register').send({name,email:name+'@test.edu',password:'participant123',university:'Test University',academicDivision});
+      expect(res.status).toBe(201);return res.body;
+    }
+    let minute=0;
+    async function event(code,format='Workshop',capacity=1,closingTime='2027-02-04T09:00',entryFee=100){
+      const res=await request(app).post('/api/events').set('Authorization','Bearer '+org.token).send({code,title:code,description:'Private test event',format,capacity,entryFee,openingTime:'2027-02-01T09:'+String(++minute).padStart(2,'0'),closingTime});
+      expect(res.status).toBe(201);
+      expect((await request(app).post('/api/events/'+code+'/publish').set('Authorization','Bearer '+org.token)).status).toBe(200);
+      expect((await clock('2027-02-01T09:'+String(minute).padStart(2,'0'))).status).toBe(200);
+    }
+    async function clock(clock){return request(app).post('/api/festival/advance-clock').set('Authorization','Bearer '+admin).send({clock});}
+    return {admin,org,other,person,event,clock};
+  }
+  it('serializes simultaneous entries and duplicates; promotes A then C then B, FIFO at the same minute',async()=>{
+    const {org,other,person,event}=await setup();await event('W1');
+    const [holder,b,c,a1,a2]=await Promise.all([person('holder'),person('b','B'),person('c','C'),person('aone'),person('atwo')]);
+    const initial=await Promise.all([entry(holder,'W1'),entry(holder,'W1')]);
+    expect(initial.map(r=>r.status).sort()).toEqual([200,409]);
+    const held=initial.find(r=>r.status===200).body;
+    expect(held.status).toBe('confirmed');
+    for(const p of [b,c,a1,a2])expect((await entry(p,'W1')).body.status).toBe('waiting');
+    expect((await get(other.token,'/events/W1/claims')).status).toBe(403);
+    const claims=(await get(org.token,'/events/W1/claims')).body;
+    expect(claims.entries.filter(e=>e.status==='waiting').map(e=>e.division)).toEqual(['A','A','C','B']);
+    expect(claims.entries[0].captain).toBe(a1.user.id);
+    expect((await withdraw(org,held,'')).status).toBe(400);
+    expect((await withdraw(org,held,'Organizer test')).status).toBe(200);
+    const a1data=(await get(a1.token,'/me')).body;
+    expect(a1data.entries[0].status).toBe('confirmed');
+    expect(a1data.entries[0]._id).toBe(claims.entries[0]._id);
+    expect(a1data.entries[0].submittedAt).toBe(claims.entries[0].submittedAt);
+    expect((await withdraw(holder,held)).status).toBe(200);
+    expect((await get(holder.token,'/me')).body.notices.length).toBe(2);
+    expect((await withdraw(a1,a1data.entries[0])).status).toBe(200);
+    expect((await get(a2.token,'/me')).body.entries[0].status).toBe('confirmed');
+    const notices=(await get(a2.token,'/me')).body.notices;
+    expect(notices.length).toBe(2);
+    expect((await post(a2.token,'/notices/'+notices[0]._id+'/read')).status).toBe(200);
+    expect((await get(a2.token,'/me')).body.unread).toBe(1);
+    expect((await post(b.token,'/notices/'+notices[0]._id+'/read')).status).toBe(404);
+  },20000);
+  it('retains blocked priority and settles across events by earliest closing and textual code',async()=>{
+    const {person,event,org,clock}=await setup();
+    const a=await person('limit'),b=await person('holder'),c=await person('next','C');
+    for(let i=1;i<=4;i++){await event('L'+i);expect((await entry(a,'L'+i)).body.status).toBe('confirmed');}
+    await event('Z9','Workshop',1,'2027-02-03T11:00');await event('Z10','Workshop',1,'2027-02-03T11:00');await event('EARLY','Workshop',1,'2027-02-03T10:00');
+    const holds={};
+    for(const code of ['Z9','Z10','EARLY']){holds[code]=(await entry(b,code)).body;expect((await entry(a,code)).body.status).toBe('waiting');}
+    await event('FREE');expect((await entry(a,'FREE')).status).toBe(409);
+    expect((await get(a.token,'/me')).body.remaining).toBe(0);
+    for(const code of ['Z9','Z10','EARLY']){expect((await withdraw(b,holds[code])).status).toBe(200);const d=(await get(org.token,'/events/'+code+'/claims')).body;expect(d.vacancies).toBe(1);expect(d.entries[0].blockingMembers[0].id).toBe(a.user.id);}
+    const first=(await get(a.token,'/me')).body.entries.find(e=>e.eventCode==='L1');await withdraw(a,first);
+    expect((await get(a.token,'/me')).body.entries.find(e=>e.eventCode==='EARLY').status).toBe('confirmed');
+    const second=(await get(a.token,'/me')).body.entries.find(e=>e.eventCode==='L2');await withdraw(a,second);
+    expect((await get(a.token,'/me')).body.entries.find(e=>e.eventCode==='Z10').status).toBe('confirmed');
+    expect((await entry(c,'Z9')).body.status).toBe('confirmed'); // blocked earlier claim cannot prevent eligible new entry
+    expect((await clock('2027-02-04T10:00')).status).toBe(200);
+    const final=(await get(a.token,'/me')).body;
+    expect(final.confirmed).toBe(4);expect(final.entries.find(e=>e.eventCode==='Z9').status).toBe('expired');
+  },20000);
+  it('manages invitations, membership, captaincy, locks, snapshots, re-entry and expiration',async()=>{
+    const {person,event,org,clock}=await setup();
+    const [a,b,c,d,e,f]=await Promise.all(['cap','memberb','memberc','memberd','membere','memberf'].map(n=>person(n)));
+    await event('C1','Competition',1);await event('C2','Competition',1,'2027-02-02T10:00',200);
+    const form=(p,code,name)=>post(p.token,'/teams',{eventCode:code,name});
+    const invite=(p,t,target)=>post(p.token,'/teams/'+t._id+'/invite',{email:target.user.email});
+    const respond=(p,i,action)=>post(p.token,'/invitations/'+i._id+'/'+action);
+    let team=(await form(a,'C1','Alpha')).body;
+    expect((await form(a,'C1','Duplicate')).status).toBe(409);
+    const rival=(await form(f,'C1','Rival')).body;
+    const otherInvite=(await invite(f,rival,b)).body;
+    const ib=(await invite(a,team,b)).body;
+    expect((await invite(a,team,b)).status).toBe(409);
+    expect((await respond(c,ib,'accept')).status).toBe(403);
+    expect((await respond(b,ib,'accept')).body.outcome).toBe('accepted');
+    expect((await get(b.token,'/me')).body.invites.find(i=>i._id===otherInvite._id).outcome).toBe('expired');
+    expect((await form(b,'C2','Other event')).status).toBe(200);
+    expect((await entry(a,'C1')).status).toBe(409);
+    const ic=(await invite(a,team,c)).body;
+    expect((await respond(c,ic,'decline')).body.outcome).toBe('declined');
+    const ic2=(await invite(a,team,c)).body;
+    await respond(c,ic2,'accept');
+    const id1=(await invite(a,team,d)).body;
+    expect((await respond(a,id1,'revoke')).body.outcome).toBe('revoked');
+    const ie=(await invite(a,team,e)).body;
+    expect((await post(a.token,'/teams/'+team._id+'/leave')).status).toBe(409);
+    expect((await post(a.token,'/teams/'+team._id+'/transfer',{memberId:b.user.id})).status).toBe(200);
+    expect((await entry(a,'C1')).status).toBe(403);
+    let registered=(await entry(b,'C1')).body;
+    expect(registered.status).toBe('confirmed');expect(registered.roster.length).toBe(3);
+    expect((await get(e.token,'/me')).body.invites.find(i=>i._id===ie._id).outcome).toBe('expired');
+    expect((await post(c.token,'/teams/'+team._id+'/leave')).status).toBe(409);
+    expect((await withdraw(a,registered)).status).toBe(403);
+    expect((await withdraw(org,registered,'Test')).status).toBe(200);
+    expect((await post(c.token,'/teams/'+team._id+'/leave')).status).toBe(200);
+    const id2=(await invite(b,team,d)).body;await respond(d,id2,'accept');
+    const fresh=(await entry(b,'C1')).body;expect(fresh._id).not.toBe(registered._id);
+    const history=(await get(c.token,'/me')).body.entries;
+    expect(history[0].roster).toEqual(registered.roster);expect(history[0].status).toBe('withdrawn');
+    const b2=(await get(b.token,'/me')).body.teams.find(t=>t.eventCode==='C2');
+    const pending=(await invite(b,b2,e)).body;
+    expect((await clock('2027-02-04T10:00')).status).toBe(200);
+    expect((await get(e.token,'/me')).body.invites.find(i=>i._id===pending._id).outcome).toBe('expired');
+    expect((await get(b.token,'/me')).body.confirmed).toBe(1);
+  },20000);
+  it('counts every accepted member, rejects free-place requests over allowance, and expires locked waiting teams',async()=>{
+    const {person,event,org,clock}=await setup();
+    const [a,b,c,d,e,f,g,h]=await Promise.all(['alpha','beta','gamma','delta','epsilon','zeta','eta','theta'].map(n=>person(n)));
+    const form=async(p,name)=>(await post(p.token,'/teams',{eventCode:'TEAM',name})).body;
+    const add=async(p,t,target)=>{const inv=await post(p.token,'/teams/'+t._id+'/invite',{email:target.user.email});expect(inv.status).toBe(200);expect((await post(target.token,'/invitations/'+inv.body._id+'/accept')).status).toBe(200);};
+    for(let i=0;i<4;i++){await event('W'+i,'Workshop',2);await entry(a,'W'+i);await entry(b,'W'+i);}
+    await event('TEAM','Competition',1,'2027-02-02T10:00');
+    const first=await form(a,'First');await add(a,first,b);await add(a,first,c);await add(a,first,d);await add(a,first,e);
+    expect((await post(a.token,'/teams/'+first._id+'/invite',{email:f.user.email})).status).toBe(409);
+    expect((await entry(a,'TEAM')).status).toBe(409);
+    const second=await form(f,'Second');await add(f,second,g);await add(f,second,h);
+    expect((await entry(f,'TEAM')).body.status).toBe('confirmed');
+    for(const p of [f,g,h])expect((await get(p.token,'/me')).body.confirmed).toBe(1);
+    const waiting=(await entry(a,'TEAM')).body;expect(waiting.status).toBe('waiting');
+    const claims=(await get(org.token,'/events/TEAM/claims')).body;
+    expect(claims.entries.find(e=>e._id===waiting._id).blockingMembers.map(m=>m.id).sort()).toEqual([a.user.id,b.user.id].sort());
+    expect((await post(c.token,'/teams/'+first._id+'/leave')).status).toBe(409);
+    expect((await clock('2027-02-03T09:00')).status).toBe(200);
+    const data=(await get(a.token,'/me')).body;
+    expect(data.entries.find(e=>e._id===waiting._id).status).toBe('expired');
+    expect(data.teams.find(t=>t._id===first._id).locked).toBe(false);
+    expect(data.confirmed).toBe(4);
+    expect((await get(f.token,'/me')).body.confirmed).toBe(1);
+  },20000);
+
+  it('serializes different participants competing for one vacancy and simultaneous requests for the last allowance', async()=>{
+    const {person,event}=await setup();
+    const [a,b]=await Promise.all([person('concurrenta'),person('concurrentb')]);
+    await event('SINGLE');
+    const race=await Promise.all([entry(a,'SINGLE'),entry(b,'SINGLE')]);
+    expect(race.map(r=>r.body.status).sort()).toEqual(['confirmed','waiting']);
+    const winner=race[0].body.status==='confirmed'?a:b;
+    await event('MORE1');await event('MORE2');
+    expect((await entry(winner,'MORE1')).body.status).toBe('confirmed');
+    expect((await entry(winner,'MORE2')).body.status).toBe('confirmed');
+    await event('LAST1');await event('LAST2');
+    const last=await Promise.all([entry(winner,'LAST1'),entry(winner,'LAST2')]);
+    expect(last.map(r=>r.status).sort()).toEqual([200,409]);
+    expect((await get(winner.token,'/me')).body.confirmed).toBe(4);
+    expect((await get(winner.token,'/me')).body.notices.length).toBe(4);
+  },20000);
+
+});
+
+it('ends server-side access on sign-out without ending another session',async()=>{
+  const reg=await request(app).post('/api/auth/register').send({name:'Logout test',email:'logout@test.edu',password:'testpw',university:'Test',academicDivision:'A'});
+  expect(reg.status).toBe(201);
+  const second=await request(app).post('/api/auth/sign-in').send({email:'logout@test.edu',password:'testpw'});
+  expect(second.status).toBe(200);
+  expect(second.body.token).not.toBe(reg.body.token);
+  expect((await request(app).post('/api/auth/sign-out').set('Authorization','Bearer '+reg.body.token)).status).toBe(200);
+  expect((await request(app).get('/api/registration/me').set('Authorization','Bearer '+reg.body.token)).status).toBe(401);
+  expect((await request(app).get('/api/auth/me').set('Authorization','Bearer '+second.body.token)).status).toBe(200);
 });

@@ -9,6 +9,8 @@ import { useFestival } from '../context/FestivalContext.jsx';
 export function ParticipantDashboardPage() {
   const { user } = useAuth();
   const { festival } = useFestival();
+  const [registration,setRegistration]=useState(null);
+  useEffect(()=>{apiRequest("/registration/me").then(setRegistration).catch(()=>{});},[]);
   const [openEvents, setOpenEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -40,6 +42,14 @@ export function ParticipantDashboardPage() {
         <ClockBadge festival={festival} />
       </div>
 
+      <section className="card">
+        <div className="grid-3">
+          <div className="stat-tile"><span>Confirmed entries</span><strong>{registration?registration.confirmed+"/4":"—"}</strong></div>
+          <div className="stat-tile"><span>Remaining allowance</span><strong>{registration?.remaining??"—"}</strong></div>
+          <div className="stat-tile"><span>Unread notices</span><strong>{registration?.unread??"—"}</strong></div>
+        </div>
+        <div className="registration-nav"><Link className="btn btn-primary" to="/participant/entries">My Entries</Link><Link className="btn btn-secondary" to="/participant/teams">My Teams & Invitations</Link><Link className="btn btn-secondary" to="/participant/notices">Notices</Link></div>
+      </section>
       <section className="card">
         <div className="actions-row" style={{ justifyContent: 'space-between', marginBottom: '0.75rem' }}>
           <h2 style={{ marginBottom: 0 }}>Personal Details</h2>
